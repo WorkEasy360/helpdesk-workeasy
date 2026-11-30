@@ -41,6 +41,20 @@ export class Workeasy360Settings {
     return this.config.get('WORKEASY360_POST_LOGOUT_REDIRECT_URI') ?? '';
   }
 
+  /** The redirect URI's origin ("" when unset or not a URL): every published address lives there. */
+  get origin(): string {
+    try {
+      return new URL(this.redirectUri).origin;
+    } catch {
+      return '';
+    }
+  }
+
+  /** Where WorkEasy360's launcher sends a browser: WORKEASY360_LAUNCH_URL, else the origin's front page. */
+  get launchUrl(): string {
+    return this.config.get('WORKEASY360_LAUNCH_URL') ?? (this.origin ? `${this.origin}/` : '');
+  }
+
   /** The system role a person joining an existing organization gets (never SUPER_ADMIN). */
   get defaultRole(): 'ADMIN' | 'AGENT' | 'LIGHT_AGENT' {
     return this.config.get('WORKEASY360_DEFAULT_ROLE');

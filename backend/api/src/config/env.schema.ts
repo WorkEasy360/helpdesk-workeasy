@@ -163,6 +163,11 @@ const baseEnvSchema = z.object({
   ),
   /** Where Workeasy360 returns the browser after "sign out of Workeasy360 too"; registered exactly there. */
   WORKEASY360_POST_LOGOUT_REDIRECT_URI: optionalUrl,
+  /**
+   * Where WorkEasy360's "Sign in to Easy Help Desk" sends a browser (it adds ?organization=<uuid>), published in
+   * the compatibility document (/.well-known/workeasy360-sso). Unset: the redirect URI's origin + "/".
+   */
+  WORKEASY360_LAUNCH_URL: optionalUrl,
   /** The system role a person joining an existing organization gets. Never SUPER_ADMIN. */
   WORKEASY360_DEFAULT_ROLE: z.preprocess(
     (v) => (v === '' ? undefined : v),

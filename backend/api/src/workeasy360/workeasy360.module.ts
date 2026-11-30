@@ -5,6 +5,7 @@ import { EntitlementService } from './entitlement.service';
 import { SessionAccessService } from './session-access.service';
 import { Workeasy360AuthController } from './workeasy360-auth.controller';
 import { Workeasy360BackchannelController } from './workeasy360-backchannel.controller';
+import { Workeasy360CompatibilityController } from './workeasy360-compatibility.controller';
 import { Workeasy360ClientProvider } from './workeasy360-client.provider';
 import { Workeasy360ProvisioningService } from './workeasy360-provisioning.service';
 
@@ -15,7 +16,7 @@ import { Workeasy360ProvisioningService } from './workeasy360-provisioning.servi
  */
 @Global()
 @Module({
-  controllers: [Workeasy360AuthController, Workeasy360BackchannelController],
+  controllers: [Workeasy360AuthController, Workeasy360BackchannelController, Workeasy360CompatibilityController],
   providers: [
     Workeasy360ClientProvider,
     Workeasy360ProvisioningService,

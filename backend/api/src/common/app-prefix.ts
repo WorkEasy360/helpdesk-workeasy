@@ -14,6 +14,8 @@ export const WORKEASY360_CALLBACK_PATH = `${WORKEASY360_ROUTE_BASE}/callback/wor
 export const WORKEASY360_LOGOUT_PATH = `${WORKEASY360_ROUTE_BASE}/workeasy360/logout`;
 /** Server to server: Workeasy360 POSTs a Back-Channel Logout 1.0 logout token here. */
 export const WORKEASY360_BACKCHANNEL_LOGOUT_PATH = `${WORKEASY360_ROUTE_BASE}/workeasy360/backchannel-logout`;
+/** Public: the sign-in compatibility document WorkEasy360 reads (relayed at /.well-known/workeasy360-sso). */
+export const WORKEASY360_COMPATIBILITY_PATH = `${WORKEASY360_ROUTE_BASE}/workeasy360/compatibility-document`;
 
 /** Applies the global prefix, minus the Workeasy360 sign-in routes. Shared by `main.ts` and the e2e harness. */
 export function applyGlobalPrefix(app: INestApplication, prefix: string): void {
@@ -23,6 +25,7 @@ export function applyGlobalPrefix(app: INestApplication, prefix: string): void {
       { path: WORKEASY360_CALLBACK_PATH, method: RequestMethod.GET },
       { path: WORKEASY360_LOGOUT_PATH, method: RequestMethod.GET },
       { path: WORKEASY360_BACKCHANNEL_LOGOUT_PATH, method: RequestMethod.POST },
+      { path: WORKEASY360_COMPATIBILITY_PATH, method: RequestMethod.GET },
     ],
   });
 }
