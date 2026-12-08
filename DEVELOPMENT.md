@@ -264,4 +264,6 @@ Production (`help.workeasy360.com`) runs on the WorkEasy360 platform, not from t
 machine. It is being moved to a pipeline: CI on `main` → images in Amazon ECR → the
 platform's deploy command on the host. You do not need deployment access to develop.
 If you do deployment work, install the AWS CLI and sign in with credentials issued to
-you for that machine. `deploy/README.md` describes the older single-server setup.
+you for that machine. The pipeline drafts, what is already applied and the remaining
+steps are in [deploy/platform/README.md](deploy/platform/README.md).
+`deploy/README.md` describes the older single-server setup.
