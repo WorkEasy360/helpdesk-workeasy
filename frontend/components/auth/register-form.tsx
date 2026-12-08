@@ -64,7 +64,7 @@ export function RegisterForm() {
     try {
       const session = await authService.register(values);
       setSession(session.user, session.accessToken);
-      router.replace('/dashboard');
+      router.replace('/tickets');
     } catch (error) {
       // Self-service sign-up can be switched off per deployment; the API then refuses
       // the route outright (403, or 404 when it is not mounted at all).

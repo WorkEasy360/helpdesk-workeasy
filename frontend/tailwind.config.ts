@@ -30,6 +30,31 @@ const config: Config = {
           foreground: 'var(--we-on-primary)',
           nav: 'var(--we-primary-nav)',
           'nav-muted': 'var(--we-primary-nav-muted)',
+          raised: 'var(--we-primary-raised)',
+        },
+        cta: {
+          DEFAULT: 'var(--we-cta)',
+          end: 'var(--we-cta-end)',
+          hover: 'var(--we-cta-hover)',
+          foreground: 'var(--we-on-cta)',
+        },
+        'brand-green': {
+          DEFAULT: 'var(--we-brand-green)',
+          deep: 'var(--we-brand-green-deep)',
+        },
+        tile: {
+          green: 'var(--we-tile-green)',
+          'green-fg': 'var(--we-tile-green-fg)',
+          blue: 'var(--we-tile-blue)',
+          'blue-fg': 'var(--we-tile-blue-fg)',
+          amber: 'var(--we-tile-amber)',
+          'amber-fg': 'var(--we-tile-amber-fg)',
+          purple: 'var(--we-tile-purple)',
+          'purple-fg': 'var(--we-tile-purple-fg)',
+          emerald: 'var(--we-tile-emerald)',
+          'emerald-fg': 'var(--we-tile-emerald-fg)',
+          red: 'var(--we-tile-red)',
+          'red-fg': 'var(--we-tile-red-fg)',
         },
         accent: {
           DEFAULT: 'var(--we-accent)',
@@ -113,11 +138,13 @@ const config: Config = {
         md: ['var(--we-font-size-md)', { lineHeight: 'var(--we-line-height-tight)' }],
         lg: ['var(--we-font-size-lg)', { lineHeight: 'var(--we-line-height-tight)' }],
         xl: ['var(--we-font-size-xl)', { lineHeight: 'var(--we-line-height-tight)' }],
+        '2xl': ['var(--we-font-size-2xl)', { lineHeight: 'var(--we-line-height-tight)' }],
       },
       fontWeight: {
         normal: 'var(--we-font-weight-regular)',
         medium: 'var(--we-font-weight-medium)',
         semibold: 'var(--we-font-weight-semibold)',
+        bold: 'var(--we-font-weight-bold)',
       },
 
       spacing: {

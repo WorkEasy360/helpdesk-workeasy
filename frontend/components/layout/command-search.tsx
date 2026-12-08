@@ -19,9 +19,13 @@ export function CommandSearch() {
   const can = useAuthStore((state) => state.can);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  // The approved mockups show search as an icon in the top bar, not a field, so
+  // the field itself only exists once the icon has been pressed.
+  const [expanded, setExpanded] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
   const hits = useMemo<SearchHit[]>(() => searchDestinations(query, can), [query, can]);
@@ -38,28 +42,38 @@ export function CommandSearch() {
       const shortcut = (event.key === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !typing);
       if (!shortcut) return;
       event.preventDefault();
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      setExpanded(true);
       setOpen(true);
+      // The field may not be mounted yet on the first press.
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      });
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!expanded) return;
     const onPointerDown = (event: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) setOpen(false);
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
+        setOpen(false);
+        // Keep the field open while it still holds a query, so a stray click does not
+        // throw away what was typed.
+        if (query === '') setExpanded(false);
+      }
     };
     document.addEventListener('mousedown', onPointerDown);
     return () => document.removeEventListener('mousedown', onPointerDown);
-  }, [open]);
+  }, [expanded, query]);
 
   useEffect(() => setActiveIndex(0), [query]);
 
   const go = (hit: SearchHit | undefined) => {
     if (!hit) return;
     setOpen(false);
+    setExpanded(false);
     setQuery('');
     inputRef.current?.blur();
     router.push(hit.path);
@@ -68,6 +82,9 @@ export function CommandSearch() {
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
       setOpen(false);
+      setExpanded(false);
+      setQuery('');
+      triggerRef.current?.focus();
       return;
     }
     if (event.key === 'Enter') {
@@ -89,8 +106,25 @@ export function CommandSearch() {
   const activeId = hits[activeIndex] ? `${listId}-${activeIndex}` : undefined;
 
   return (
-    <div ref={wrapRef} className="relative w-full max-w-sm">
-      <div className="c-search">
+    <div ref={wrapRef} className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        className="c-icon-round"
+        aria-label="Search modules and pages"
+        aria-expanded={expanded}
+        onClick={() => {
+          const next = !expanded;
+          setExpanded(next);
+          setOpen(next);
+          if (next) requestAnimationFrame(() => inputRef.current?.focus());
+        }}
+      >
+        <Search className="h-4 w-4" aria-hidden />
+      </button>
+
+      {expanded ? (
+      <div className="c-search absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-surface shadow-lg">
         <Search aria-hidden />
         <input
           ref={inputRef}
@@ -119,9 +153,10 @@ export function CommandSearch() {
           /
         </kbd>
       </div>
+      ) : null}
 
-      {open ? (
-        <div className="c-menu absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)]">
+      {expanded && open ? (
+        <div className="c-menu absolute right-0 top-full z-50 mt-14 w-80 max-w-[calc(100vw-2rem)]">
           {hits.length === 0 ? (
             <p className="c-menu-label">Nothing matches “{query}”.</p>
           ) : (

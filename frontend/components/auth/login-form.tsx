@@ -5,7 +5,17 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronRight } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  LifeBuoy,
+  Lock,
+  LogIn,
+  Mail,
+  UserPlus,
+} from 'lucide-react';
 import { loginSchema, type LoginInput } from '@digisoft/shared';
 import { ApiError } from '@/lib/api-client';
 import { safeReturnPath } from '@/lib/utils';
@@ -17,6 +27,33 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { BrandLockup } from '@/components/brand/logo';
+
+/** Where a signed-out visitor's help centre lives, when this deployment has one. */
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$/;
+
+/**
+ * The help centre is per organization, and nobody has signed in yet, so the slug has
+ * to come from somewhere outside the session: `?org=` on the sign-in URL, or a
+ * deployment-wide default. Anything that is not a plausible slug is discarded rather
+ * than interpolated into a path.
+ */
+function portalSlug(fromQuery: string | null): string | null {
+  const candidate = (fromQuery ?? process.env.NEXT_PUBLIC_PORTAL_SLUG ?? '').trim().toLowerCase();
+  return SLUG_PATTERN.test(candidate) ? candidate : null;
+}
+
+/** The address last signed in with on this browser, when "Remember me" was ticked. */
+const REMEMBERED_EMAIL_KEY = 'workeasy.remembered-email';
+
+function readRememberedEmail(): string {
+  try {
+    return window.localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? '';
+  } catch {
+    // Private windows and blocked site data both throw here.
+    return '';
+  }
+}
 
 type OrganizationChoice = { slug: string; name: string };
 
@@ -30,7 +67,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // Where an expired session or a deep link was heading before sign-in interrupted it.
-  const destination = safeReturnPath(searchParams.get('next'), '/dashboard');
+  const destination = safeReturnPath(searchParams.get('next'), '/tickets');
   const setSession = useAuthStore((state) => state.setSession);
   const status = useAuthStore((state) => state.status);
   const hydrated = useHydrated();
@@ -39,12 +76,19 @@ export function LoginForm() {
   const [organizations, setOrganizations] = useState<OrganizationChoice[] | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [chooseError, setChooseError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
+
+  const slug = portalSlug(searchParams.get('org'));
+  const ssoUrl = process.env.NEXT_PUBLIC_SSO_URL;
+  const alternatives = Boolean(ssoUrl) || Boolean(slug) || registrationEnabled;
 
   const {
     register,
     handleSubmit,
     getValues,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
@@ -54,9 +98,25 @@ export function LoginForm() {
     }
   }, [status, router, destination]);
 
+  // Pre-fill from the last successful sign-in on this browser. Read in an effect
+  // rather than as a default value: localStorage does not exist on the server, and a
+  // value read during render would not match the server-rendered markup.
+  useEffect(() => {
+    const saved = readRememberedEmail();
+    if (!saved) return;
+    setValue('email', saved);
+    setRemember(true);
+  }, [setValue]);
+
   const onSubmit = handleSubmit(async (values) => {
     try {
       const result = await authService.login(values);
+      try {
+        if (remember) window.localStorage.setItem(REMEMBERED_EMAIL_KEY, values.email);
+        else window.localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+      } catch {
+        // Not being able to remember the address is not a reason to fail the sign-in.
+      }
       if (result.status === 'choose_organization') {
         setOrganizations(result.organizations);
         return;
@@ -143,43 +203,132 @@ export function LoginForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Sign in</CardTitle>
-        <CardDescription>Use your agent account to access the workspace.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          <Field label="Email address" htmlFor="email" error={errors.email?.message} required>
-            <Input type="email" autoComplete="email" autoFocus {...register('email')} />
-          </Field>
-
-          <Field label="Password" htmlFor="password" error={errors.password?.message} required>
-            <Input type="password" autoComplete="current-password" {...register('password')} />
-          </Field>
-
-          {errors.root ? (
-            <p role="alert" className="rounded-md bg-error-soft px-3 py-2 text-base text-destructive">
-              {errors.root.message}
-            </p>
-          ) : null}
-
-          <Button type="submit" className="w-full" loading={isSubmitting} disabled={!hydrated}>
-            Sign in
-          </Button>
-        </form>
-
-        <div className="mt-4 flex items-center justify-between text-base">
-          <Link href="/forgot-password" className="text-muted-foreground hover:text-foreground">
-            Forgot password?
-          </Link>
-          {registrationEnabled ? (
-            <Link href="/register" className="text-muted-foreground hover:text-foreground">
-              Create an organization
-            </Link>
-          ) : null}
+    <div className="c-auth-card">
+      <div className="mb-5 grid justify-items-center gap-4">
+        <BrandLockup align="center" />
+        <div className="grid gap-1">
+          <h1 className="c-auth-title">Helpdesk Login</h1>
+          <p className="c-auth-sub">
+            Access your support workspace and manage customer requests.
+          </p>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+        <Field label="Email Address" htmlFor="email" error={errors.email?.message} required>
+          <span className="c-field-icon">
+            <Mail aria-hidden />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              autoFocus
+              placeholder="Enter your email"
+              {...register('email')}
+            />
+          </span>
+        </Field>
+
+        <Field label="Password" htmlFor="password" error={errors.password?.message} required>
+          <span className="c-field-icon">
+            <Lock aria-hidden />
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              {...register('password')}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden />
+              )}
+            </button>
+          </span>
+        </Field>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="flex items-center gap-2 text-base text-body">
+            <input
+              type="checkbox"
+              className="c-check-input"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+            />
+            {/*
+              The login endpoint takes no "remember me" flag, so this cannot lengthen a
+              session — it only brings the address back on this browser. The label says
+              what it actually does rather than implying a longer sign-in.
+            */}
+            Remember my email
+          </label>
+          <Link href="/forgot-password" className="text-base text-link hover:underline">
+            Forgot Password?
+          </Link>
+        </div>
+
+        {errors.root ? (
+          <p role="alert" className="rounded-md bg-error-soft px-3 py-2 text-base text-destructive">
+            {errors.root.message}
+          </p>
+        ) : null}
+
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          loading={isSubmitting}
+          disabled={!hydrated}
+        >
+          <LogIn className="h-4 w-4" aria-hidden />
+          Log In to Helpdesk
+        </Button>
+      </form>
+
+      {alternatives ? (
+        <>
+          <p className="c-or my-5">OR</p>
+
+          {ssoUrl ? (
+            <Button asChild variant="outline" size="lg" className="w-full">
+              <a href={ssoUrl}>Continue with WorkEasy360 Account</a>
+            </Button>
+          ) : null}
+
+          {slug || registrationEnabled ? (
+            <div className="c-auth-tiles mt-3">
+              {slug ? (
+                <Link href={`/help/${slug}/submit`} className="c-auth-tile" data-tone="green">
+                  <LifeBuoy aria-hidden />
+                  <span className="c-auth-tile-title">Raise a Ticket</span>
+                  <span className="c-auth-tile-text">Get support quickly</span>
+                </Link>
+              ) : null}
+              {slug ? (
+                <Link href={`/help/${slug}`} className="c-auth-tile" data-tone="blue">
+                  <BookOpen aria-hidden />
+                  <span className="c-auth-tile-title">Help Center</span>
+                  <span className="c-auth-tile-text">Find answers instantly</span>
+                </Link>
+              ) : null}
+              {registrationEnabled ? (
+                <Link href="/register" className="c-auth-tile" data-tone="purple">
+                  <UserPlus aria-hidden />
+                  <span className="c-auth-tile-title">Join as Agent</span>
+                  <span className="c-auth-tile-text">Create your workspace</span>
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+        </>
+      ) : null}
+    </div>
   );
 }

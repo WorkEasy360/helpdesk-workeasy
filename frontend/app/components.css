@@ -46,13 +46,16 @@
   background-color: var(--we-surface-muted);
 }
 
-/* Primary — green. One per view. */
+/* Primary — the deep green CTA from the mockups (`Log In to Helpdesk`,
+   `Create Ticket`): a vertical gradient with a white label. One per view. */
 .c-btn-primary {
-  background-color: var(--we-accent);
-  color: var(--we-on-accent);
+  background-image: linear-gradient(180deg, var(--we-cta) 0%, var(--we-cta-end) 100%);
+  background-color: var(--we-cta);
+  color: var(--we-on-cta);
 }
 .c-btn-primary:hover:not(:disabled) {
-  background-color: var(--we-accent-hover);
+  background-image: none;
+  background-color: var(--we-cta-hover);
 }
 
 /* Navy — for the second action in a navy context, and bulk bars. */
@@ -79,6 +82,13 @@
 .c-btn-ghost:hover:not(:disabled) {
   background-color: var(--we-surface-muted);
   color: var(--we-text-primary);
+}
+
+/* The tall call to action on the sign-in card and other single-action screens. */
+.c-btn-lg {
+  height: 3rem;
+  padding-inline: var(--we-space-5);
+  font-size: var(--we-font-size-md);
 }
 
 .c-btn-sm {
@@ -319,6 +329,10 @@
 .c-nav {
   display: grid;
   gap: 2px;
+  /* The sidebar's nav is `flex-1` so Settings can be pinned below it. Without this a
+     grid stretches its rows to fill that height and the seven modules drift apart
+     down the whole column. */
+  align-content: start;
 }
 .c-nav-group-label {
   padding: var(--we-space-3) var(--we-space-3) var(--we-space-1);
@@ -351,27 +365,53 @@
   background-color: var(--we-primary-hover-soft);
   color: var(--we-primary-nav);
 }
+/* The mockups' active row is a full-width bright-green pill, not a tinted row with
+   a bar. The gradient is theirs exactly (#00c566 -> #00b438).
+
+   Their label is white, which is 2.65:1 on that green and fails WCAG AA — on the one
+   row whose job is to tell you where you are. The green is kept and the label takes
+   the sidebar's own deep teal instead, which reads 6.4:1 and keeps the pill the same
+   colour it was drawn. Do not switch this back to white without darkening the
+   gradient past #008949. */
 .c-nav-item[aria-current='page'] {
-  background-color: var(--we-primary-active);
-  color: var(--we-on-primary);
-  font-weight: var(--we-font-weight-medium);
+  background-image: linear-gradient(
+    135deg,
+    var(--we-brand-green) 0%,
+    #00b438 100%
+  );
+  color: var(--we-on-accent);
+  font-weight: var(--we-font-weight-semibold);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
 }
 .c-nav-item[aria-current='page'] > svg {
-  color: var(--we-accent);
-}
-.c-nav-item[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 3px;
-  height: var(--we-space-5);
-  translate: 0 -50%;
-  border-radius: 0 var(--we-radius-sm) var(--we-radius-sm) 0;
-  background-color: var(--we-accent);
+  color: var(--we-on-accent);
 }
 
-/* Horizontal tabs. Active = navy text plus a green indicator. */
+/* A child row inside an expanded sidebar group. Quieter than its parent: no icon,
+   no pill, just a dot rail and a weight change when it is the current page. */
+.c-nav-subitem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: var(--we-space-1) var(--we-space-3);
+  border-radius: var(--we-radius-md);
+  color: var(--we-primary-nav-muted);
+  font-size: var(--we-font-size-sm);
+  transition:
+    background-color var(--we-motion-fast) var(--we-motion-ease),
+    color var(--we-motion-fast) var(--we-motion-ease);
+}
+.c-nav-subitem:hover {
+  background-color: var(--we-primary-hover-soft);
+  color: var(--we-primary-nav);
+}
+.c-nav-subitem[aria-current='page'] {
+  color: var(--we-brand-green);
+  font-weight: var(--we-font-weight-semibold);
+}
+
+/* Horizontal tabs. Active = primary text plus a green indicator. */
 .c-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1220,4 +1260,423 @@ body[data-save-bar='true'] .c-fab {
   50% {
     opacity: 0.5;
   }
+}
+
+
+/* ===================================================================== */
+/* Brand, shell chrome and stat tiles — the approved mockups            */
+/* ===================================================================== */
+
+/* The `Helpdesk` badge under the WorkEasy360 lockup. White on this green is 5.7:1,
+   so unlike the active nav row it keeps its white label. */
+.c-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--we-space-2);
+  padding: var(--we-space-2) var(--we-space-4);
+  border-radius: var(--we-radius-full);
+  background-image: linear-gradient(
+    135deg,
+    var(--we-brand-green-deep) 0%,
+    #046b2c 100%
+  );
+  color: #ffffff;
+  font-size: var(--we-font-size-md);
+  font-weight: var(--we-font-weight-semibold);
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.c-brand-pill > svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+}
+.c-brand-pill[data-size='sm'] {
+  padding: var(--we-space-1) var(--we-space-3);
+  font-size: var(--we-font-size-base);
+}
+
+/* The plan card pinned to the foot of the sidebar. */
+.c-plan-card {
+  margin: var(--we-space-3);
+  padding: var(--we-space-4);
+  border-radius: var(--we-radius-lg);
+  background-color: var(--we-primary-raised);
+  color: var(--we-primary-nav);
+}
+.c-plan-label {
+  color: var(--we-primary-nav-muted);
+  font-size: var(--we-font-size-xs);
+}
+.c-plan-name {
+  color: #ffffff;
+  font-size: var(--we-font-size-md);
+  font-weight: var(--we-font-weight-semibold);
+}
+
+/* Top-bar chrome ------------------------------------------------------- */
+
+/* The organization selector chip. */
+.c-org-switch {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 22rem;
+  align-items: center;
+  gap: var(--we-space-2);
+  height: var(--we-size-control);
+  padding-inline: var(--we-space-3);
+  border: 1px solid var(--we-border);
+  border-radius: var(--we-radius-md);
+  background-color: var(--we-surface);
+  color: var(--we-text-primary);
+  font-weight: var(--we-font-weight-medium);
+  transition: background-color var(--we-motion-fast) var(--we-motion-ease);
+}
+.c-org-switch:hover {
+  background-color: var(--we-surface-muted);
+}
+
+/* A round top-bar icon button, optionally carrying an unread dot. */
+.c-icon-round {
+  position: relative;
+  display: inline-flex;
+  width: var(--we-size-control);
+  height: var(--we-size-control);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--we-radius-full);
+  color: var(--we-text-secondary);
+  transition:
+    background-color var(--we-motion-fast) var(--we-motion-ease),
+    color var(--we-motion-fast) var(--we-motion-ease);
+}
+.c-icon-round:hover {
+  background-color: var(--we-surface-muted);
+  color: var(--we-text-primary);
+}
+.c-icon-round[data-unread='true']::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--we-surface);
+  border-radius: var(--we-radius-full);
+  background-color: var(--we-error);
+}
+
+/* Stat cards ----------------------------------------------------------- */
+
+/* The mockups' stat card: a pastel icon tile, then label over a large number. */
+.c-stat[data-tile] {
+  display: flex;
+  align-items: center;
+  gap: var(--we-space-3);
+}
+.c-stat-tile {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--we-radius-md);
+}
+.c-stat-tile > svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.c-stat-tile[data-tone='green'] {
+  background-color: var(--we-tile-green);
+  color: var(--we-tile-green-fg);
+}
+.c-stat-tile[data-tone='blue'] {
+  background-color: var(--we-tile-blue);
+  color: var(--we-tile-blue-fg);
+}
+.c-stat-tile[data-tone='amber'] {
+  background-color: var(--we-tile-amber);
+  color: var(--we-tile-amber-fg);
+}
+.c-stat-tile[data-tone='purple'] {
+  background-color: var(--we-tile-purple);
+  color: var(--we-tile-purple-fg);
+}
+.c-stat-tile[data-tone='emerald'] {
+  background-color: var(--we-tile-emerald);
+  color: var(--we-tile-emerald-fg);
+}
+.c-stat-tile[data-tone='red'] {
+  background-color: var(--we-tile-red);
+  color: var(--we-tile-red-fg);
+}
+/* Inside a tiled stat the label is sentence case, not the uppercase eyebrow the
+   plain stat uses, because it sits beside the number rather than above a column. */
+.c-stat[data-tile] .c-stat-label {
+  font-size: var(--we-font-size-sm);
+  font-weight: var(--we-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.c-stat-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--we-font-size-xs);
+  font-weight: var(--we-font-weight-medium);
+}
+.c-stat-delta[data-direction='up'] {
+  color: var(--we-success-text);
+}
+.c-stat-delta[data-direction='down'] {
+  color: var(--we-error-text);
+}
+
+
+/* ===================================================================== */
+/* Sign-in: the split screen from the approved mockup                    */
+/* ===================================================================== */
+
+.c-auth-split {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  grid-template-columns: 1fr;
+  background-color: var(--we-background);
+}
+/* The marketing panel is decoration; below 1024px it is dropped entirely rather
+   than stacked, so a phone goes straight to the form without a screen of scroll. */
+@media (min-width: 1024px) {
+  .c-auth-split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.c-auth-panel {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--we-space-6);
+  overflow: hidden;
+  padding: var(--we-space-8);
+  background-color: #001a2a;
+  background-image:
+    radial-gradient(
+      70% 55% at 78% 18%,
+      rgba(0, 197, 102, 0.42) 0%,
+      rgba(0, 197, 102, 0) 70%
+    ),
+    linear-gradient(160deg, #001a2a 0%, #01292f 55%, #023b35 100%);
+  color: #eaf4f1;
+}
+@media (min-width: 1024px) {
+  .c-auth-panel {
+    display: flex;
+  }
+}
+.c-auth-headline {
+  font-size: clamp(2.25rem, 3.4vw, 3.25rem);
+  font-weight: var(--we-font-weight-bold);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+.c-auth-headline > em {
+  font-style: normal;
+  color: var(--we-brand-green);
+}
+.c-auth-tagline {
+  font-size: var(--we-font-size-lg);
+  font-weight: var(--we-font-weight-semibold);
+  color: #d8ece5;
+}
+.c-auth-lede {
+  max-width: 34rem;
+  color: #a9c8c0;
+}
+
+.c-auth-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--we-space-3);
+}
+.c-auth-feature-icon {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--we-radius-md);
+  background-color: rgba(0, 197, 102, 0.16);
+  color: var(--we-brand-green);
+}
+.c-auth-feature-icon > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.c-auth-feature-title {
+  color: #ffffff;
+  font-weight: var(--we-font-weight-semibold);
+}
+.c-auth-feature-text {
+  font-size: var(--we-font-size-sm);
+  color: #a9c8c0;
+}
+
+.c-auth-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--we-space-2) var(--we-space-5);
+  padding-top: var(--we-space-5);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.c-auth-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--we-space-2);
+  font-size: var(--we-font-size-sm);
+  color: #d8ece5;
+}
+.c-auth-strip-item > svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--we-brand-green);
+}
+
+.c-auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--we-space-5) var(--we-space-4);
+}
+.c-auth-card {
+  width: 100%;
+  max-width: 30rem;
+  padding: var(--we-space-6);
+  border: 1px solid var(--we-border);
+  border-radius: var(--we-radius-xl);
+  background-color: var(--we-surface);
+  box-shadow: var(--we-shadow-lg);
+}
+.c-auth-title {
+  color: var(--we-text-primary);
+  font-size: var(--we-font-size-2xl);
+  font-weight: var(--we-font-weight-bold);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.c-auth-sub {
+  color: var(--we-text-secondary);
+  text-align: center;
+}
+
+/* A text field with a leading icon, as drawn on the sign-in card. */
+.c-field-icon {
+  position: relative;
+  display: block;
+}
+.c-field-icon > svg:first-child {
+  position: absolute;
+  left: var(--we-space-3);
+  top: 50%;
+  width: var(--we-size-icon);
+  height: var(--we-size-icon);
+  translate: 0 -50%;
+  color: var(--we-text-secondary);
+  pointer-events: none;
+}
+.c-field-icon > .c-input {
+  padding-left: calc(var(--we-space-3) * 2 + var(--we-size-icon));
+}
+/* The reveal button on a password field. */
+.c-field-icon > button:last-child {
+  position: absolute;
+  right: var(--we-space-2);
+  top: 50%;
+  display: inline-flex;
+  width: var(--we-size-control);
+  height: var(--we-size-control);
+  align-items: center;
+  justify-content: center;
+  translate: 0 -50%;
+  border-radius: var(--we-radius-md);
+  color: var(--we-text-secondary);
+}
+.c-field-icon > button:last-child:hover {
+  color: var(--we-text-primary);
+}
+.c-field-icon:has(> button:last-child) > .c-input {
+  padding-right: calc(var(--we-size-control) + var(--we-space-3));
+}
+
+/* The `OR` rule between the password sign-in and the alternatives. */
+.c-or {
+  display: flex;
+  align-items: center;
+  gap: var(--we-space-3);
+  color: var(--we-text-secondary);
+  font-size: var(--we-font-size-sm);
+  font-weight: var(--we-font-weight-medium);
+}
+.c-or::before,
+.c-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--we-border);
+}
+
+/* Three across when all three are configured, but `auto-fit` rather than a fixed
+   three, so a deployment with only one of them does not strand it at a third width. */
+.c-auth-tiles {
+  display: grid;
+  gap: var(--we-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+.c-auth-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--we-space-1);
+  padding: var(--we-space-3) var(--we-space-2);
+  border-radius: var(--we-radius-lg);
+  text-align: center;
+  transition: filter var(--we-motion-fast) var(--we-motion-ease);
+}
+.c-auth-tile:hover {
+  filter: brightness(0.97);
+}
+.c-auth-tile > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.c-auth-tile-title {
+  font-size: var(--we-font-size-sm);
+  font-weight: var(--we-font-weight-semibold);
+  color: var(--we-text-primary);
+}
+.c-auth-tile-text {
+  font-size: var(--we-font-size-xs);
+  color: var(--we-text-secondary);
+}
+.c-auth-tile[data-tone='green'] {
+  background-color: var(--we-tile-emerald);
+}
+.c-auth-tile[data-tone='green'] > svg {
+  color: var(--we-tile-emerald-fg);
+}
+.c-auth-tile[data-tone='blue'] {
+  background-color: var(--we-tile-blue);
+}
+.c-auth-tile[data-tone='blue'] > svg {
+  color: var(--we-tile-blue-fg);
+}
+.c-auth-tile[data-tone='purple'] {
+  background-color: var(--we-tile-purple);
+}
+.c-auth-tile[data-tone='purple'] > svg {
+  color: var(--we-tile-purple-fg);
 }

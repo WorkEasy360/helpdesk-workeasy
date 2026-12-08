@@ -58,6 +58,23 @@ const nextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  /**
+   * Agents, Teams, Roles and Departments moved out of Settings and into the Team
+   * module the approved mockups put in the sidebar. These keep every bookmark, deep
+   * link and emailed URL from before the move working.
+   *
+   * `permanent: false` on purpose: a 308 is cached by the browser indefinitely, so a
+   * wrong one is close to unrecoverable on a machine that has already seen it. These
+   * can be promoted once the move has been in production for a release.
+   */
+  async redirects() {
+    return [
+      { source: '/settings/users', destination: '/team/agents', permanent: false },
+      { source: '/settings/teams', destination: '/team/teams', permanent: false },
+      { source: '/settings/roles', destination: '/team/roles', permanent: false },
+      { source: '/settings/departments', destination: '/team/departments', permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -13,22 +13,25 @@
   /* The logo green. For the BrandMark and the favicons only — never for UI. */
   --we-brand-logo: #00bf62;
 
-  /* ---- Structure: navy -------------------------------------------------- */
-  --we-primary: #1b3040;
-  --we-primary-hover: #112532;
-  /* Text and icons on a navy fill. */
-  --we-on-primary: #f8fafc;
-  /* Navigation rows on the navy sidebar: resting, hover, active. */
-  --we-primary-nav: #f1f5f9;
-  --we-primary-nav-muted: #9fb3c4;
-  --we-primary-hover-soft: #24455c;
-  --we-primary-active: #2b5370;
+  /* ---- Structure: deep teal-green --------------------------------------- */
+  /* Sampled from the approved mockups: the sidebar is #002e2f, not a navy. */
+  --we-primary: #002e2f;
+  --we-primary-hover: #001f20;
+  /* Text and icons on a deep-teal fill. */
+  --we-on-primary: #f2f8f6;
+  /* Navigation rows on the sidebar: resting, hover, active. */
+  --we-primary-nav: #eaf4f1;
+  --we-primary-nav-muted: #93b2ad;
+  --we-primary-hover-soft: #073f3e;
+  --we-primary-active: #0a4e49;
+  /* The plan card sitting at the foot of the sidebar. */
+  --we-primary-raised: #02433a;
 
   /* ---- Accent: green ---------------------------------------------------- */
   --we-accent: #4ade80;
   --we-accent-hover: #22c55e;
-  /* Text on green. White on green fails contrast; navy clears 7.8:1. */
-  --we-on-accent: #1b3040;
+  /* Text on green. White on green fails contrast; deep teal clears 7.5:1. */
+  --we-on-accent: #002e2f;
   --we-accent-soft: #dcfce7;
   --we-accent-strong: #166534;
   /* The halo around the assistant launcher. Derived from the accent rather than fixed,
@@ -36,8 +39,22 @@
      colour, and in dark mode, where it composites over the dark canvas instead of white. */
   --we-accent-ring: color-mix(in srgb, var(--we-accent) 50%, transparent);
 
+  /* ---- Call to action: the deep green primary button --------------------- */
+  /* The mockups' `Log In to Helpdesk` and `Create Ticket`: a vertical gradient from
+     #007f00 to #016201, white label. White on #007f00 is 5.2:1, which clears AA for
+     body text — do not lighten it without re-checking that. */
+  --we-cta: #007f00;
+  --we-cta-end: #016201;
+  --we-cta-hover: #016a01;
+  --we-on-cta: #ffffff;
+
+  /* ---- Brand green: the Helpdesk badge and the active nav row ------------ */
+  --we-brand-green: #00c566;
+  --we-brand-green-deep: #04893a;
+
   /* ---- Surfaces --------------------------------------------------------- */
-  --we-background: #f8fafc;
+  /* The page canvas is a cool near-white, so white cards lift off it. */
+  --we-background: #f1f4fc;
   --we-surface: #ffffff;
   --we-surface-muted: #f1f5f9;
 
@@ -54,9 +71,25 @@
   /* Secondary text is 4.3:1 on --we-surface-muted, so it must not be used there. */
 
   --we-link: #166534;
-  --we-focus: #1b3040;
+  --we-focus: #002e2f;
   /* Focus rings on navy surfaces (sidebar, bulk bar) switch to green. */
   --we-focus-on-primary: #4ade80;
+
+  /* ---- Stat tiles ------------------------------------------------------- */
+  /* The pastel squares behind a stat's icon, sampled from the dashboard mockup.
+     Each is paired with a foreground dark enough to read on it. */
+  --we-tile-green: #ddfbdf;
+  --we-tile-green-fg: #15803d;
+  --we-tile-blue: #e1f1fe;
+  --we-tile-blue-fg: #1d4ed8;
+  --we-tile-amber: #fef1dd;
+  --we-tile-amber-fg: #b45309;
+  --we-tile-purple: #efe2fe;
+  --we-tile-purple-fg: #6d28d9;
+  --we-tile-emerald: #ddfce1;
+  --we-tile-emerald-fg: #047857;
+  --we-tile-red: #fee8ec;
+  --we-tile-red-fg: #be123c;
 
   /* ---- Status: base / soft / text --------------------------------------- */
   --we-success: #16a34a;
@@ -103,10 +136,12 @@
   --we-font-size-md: 1rem; /* 16 — component heading */
   --we-font-size-lg: 1.125rem; /* 18 — section heading */
   --we-font-size-xl: 1.5rem; /* 24 — page heading */
+  --we-font-size-2xl: 1.875rem; /* 30 — sign-in and greeting headings */
 
   --we-font-weight-regular: 400;
   --we-font-weight-medium: 500;
   --we-font-weight-semibold: 600;
+  --we-font-weight-bold: 700;
 
   --we-line-height-tight: 1.25;
   --we-line-height-base: 1.5;
@@ -129,9 +164,9 @@
   --we-radius-full: 999px;
 
   /* ---- Shadows ---------------------------------------------------------- */
-  --we-shadow-sm: 0 1px 2px 0 rgb(27 48 64 / 0.05);
-  --we-shadow-md: 0 2px 6px -1px rgb(27 48 64 / 0.1), 0 1px 2px -1px rgb(27 48 64 / 0.06);
-  --we-shadow-lg: 0 12px 28px -8px rgb(27 48 64 / 0.18), 0 4px 10px -4px rgb(27 48 64 / 0.1);
+  --we-shadow-sm: 0 1px 2px 0 rgb(0 46 47 / 0.05);
+  --we-shadow-md: 0 2px 6px -1px rgb(0 46 47 / 0.1), 0 1px 2px -1px rgb(0 46 47 / 0.06);
+  --we-shadow-lg: 0 12px 28px -8px rgb(0 46 47 / 0.18), 0 4px 10px -4px rgb(0 46 47 / 0.1);
 
   /* ---- Sizes ------------------------------------------------------------ */
   --we-size-sidebar: 248px;
@@ -155,27 +190,55 @@
 }
 
 .dark {
-  --we-primary: #27455a;
-  --we-primary-hover: #315770;
-  --we-on-primary: #f1f5f9;
-  --we-primary-nav: #f1f5f9;
-  --we-primary-nav-muted: #94a3b8;
-  --we-primary-hover-soft: #315770;
-  --we-primary-active: #3b6682;
+  /* The same teal-green family as light, stepped for a dark canvas. The mockups are
+     light only, so these are derived rather than sampled. */
+  --we-primary: #0a3b3a;
+  --we-primary-hover: #0e4a47;
+  --we-on-primary: #eaf4f1;
+  --we-primary-nav: #eaf4f1;
+  --we-primary-nav-muted: #8fb0ab;
+  --we-primary-hover-soft: #0e4a47;
+  --we-primary-active: #12605a;
+  --we-primary-raised: #0b3f38;
 
   --we-accent: #4ade80;
   --we-accent-hover: #22c55e;
-  --we-on-accent: #112532;
+  --we-on-accent: #04201f;
   --we-accent-soft: #13341f;
   --we-accent-strong: #6ee7a7;
 
-  --we-background: #0b1620;
-  --we-surface: #112532;
-  --we-surface-muted: #16303f;
+  /* The deep green of the light CTA goes muddy on a dark canvas, so it lifts a little
+     — but only as far as white text allows. #15933a was the first try and puts the
+     label at 3.99:1, under AA. These three are measured: 5.5:1, 7.0:1 and 4.6:1. */
+  --we-cta: #0f7a2e;
+  --we-cta-end: #0a5f23;
+  --we-cta-hover: #11883a;
+  --we-on-cta: #ffffff;
 
-  --we-border: #27455a;
-  --we-border-strong: #36576e;
-  --we-border-input: #5a7a91;
+  --we-brand-green: #00c566;
+  --we-brand-green-deep: #04893a;
+
+  /* Tints become low-alpha washes; a flat pastel would glow on a dark card. */
+  --we-tile-green: rgba(34, 197, 94, 0.16);
+  --we-tile-green-fg: #6ee7a7;
+  --we-tile-blue: rgba(59, 130, 246, 0.18);
+  --we-tile-blue-fg: #93c5fd;
+  --we-tile-amber: rgba(245, 158, 11, 0.18);
+  --we-tile-amber-fg: #fcd34d;
+  --we-tile-purple: rgba(139, 92, 246, 0.2);
+  --we-tile-purple-fg: #c4b5fd;
+  --we-tile-emerald: rgba(16, 185, 129, 0.18);
+  --we-tile-emerald-fg: #6ee7b7;
+  --we-tile-red: rgba(244, 63, 94, 0.18);
+  --we-tile-red-fg: #fda4af;
+
+  --we-background: #06181a;
+  --we-surface: #0c2528;
+  --we-surface-muted: #113033;
+
+  --we-border: #1d4347;
+  --we-border-strong: #2a5a5e;
+  --we-border-input: #4f8086;
 
   --we-text-primary: #f1f5f9;
   --we-text-body: #cbd5e1;

@@ -65,10 +65,15 @@ export function PageHeader({
  * number counts. `tone` only ever reinforces a value that is already spelled out in
  * `sub`, so the colour is never the only signal.
  */
+/** The pastel squares the approved mockups put beside a stat's number. */
+export type StatTile = 'green' | 'blue' | 'amber' | 'purple' | 'emerald' | 'red';
+
 export function StatCard({
   label,
   value,
   sub,
+  icon: Icon,
+  tile,
   tone = 'default',
   loading = false,
   href,
@@ -77,33 +82,58 @@ export function StatCard({
   label: React.ReactNode;
   value: React.ReactNode;
   sub?: React.ReactNode;
+  /** Shown in the pastel tile. Requires `tile`; without it the card stays plain. */
+  icon?: LucideIcon;
+  tile?: StatTile;
   tone?: 'default' | 'success' | 'warning' | 'danger';
   loading?: boolean;
   href?: string;
   className?: string;
 }) {
-  const body = (
-    <>
-      <p className="c-stat-label">{label}</p>
+  // The tile is decoration beside a label that already says what the number is, so it
+  // is hidden from assistive technology rather than read out as a second name.
+  const tiled = Boolean(tile && Icon);
+
+  const text = (
+    <span className="min-w-0">
+      <span className="c-stat-label block">{label}</span>
       {loading ? (
-        <div className="c-skeleton mt-1 h-6 w-16" aria-hidden />
+        <span className="c-skeleton mt-1 block h-6 w-16" aria-hidden />
       ) : (
-        <p className="c-stat-value" data-tone={tone === 'default' ? undefined : tone}>
+        <span className="c-stat-value block" data-tone={tone === 'default' ? undefined : tone}>
           {value}
-        </p>
+        </span>
       )}
-      {sub ? <p className="c-stat-sub">{sub}</p> : null}
-    </>
+      {sub ? <span className="c-stat-sub block">{sub}</span> : null}
+    </span>
   );
+
+  const body =
+    tiled && Icon ? (
+      <>
+        <span className="c-stat-tile" data-tone={tile} aria-hidden>
+          <Icon />
+        </span>
+        {text}
+      </>
+    ) : (
+      text
+    );
+
+  const classes = cn('c-stat', className);
 
   if (href) {
     return (
-      <Link href={href} className={cn('c-stat', className)}>
+      <Link href={href} className={classes} data-tile={tiled || undefined}>
         {body}
       </Link>
     );
   }
-  return <div className={cn('c-stat', className)}>{body}</div>;
+  return (
+    <div className={classes} data-tile={tiled || undefined}>
+      {body}
+    </div>
+  );
 }
 
 /** The grid stat cards sit in. */

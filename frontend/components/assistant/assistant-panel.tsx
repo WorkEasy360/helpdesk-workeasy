@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useUiStore } from '@/stores/ui.store';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, Loader2, MessageSquarePlus, Send, X } from 'lucide-react';
@@ -87,7 +88,9 @@ export function AssistantPanel() {
   const can = useAuthStore((state) => state.can);
   const allowed = can(PERMISSIONS.AI_USE);
 
-  const [open, setOpen] = useState(false);
+  // Shared with the top bar's `AI Assistant` button — see stores/ui.store.ts.
+  const open = useUiStore((state) => state.assistantOpen);
+  const setOpen = useUiStore((state) => state.setAssistantOpen);
   const [turns, setTurns] = useState<Turn[]>(loadThread);
   const [question, setQuestion] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -112,7 +115,9 @@ export function AssistantPanel() {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+    // `setOpen` comes from the store and is stable, but listing it keeps the rule
+    // satisfied without an exception.
+  }, [open, setOpen]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -212,7 +217,12 @@ export function AssistantPanel() {
   return (
     <>
       {open ? (
-        <section className="c-chatbox" role="dialog" aria-label="Assistant">
+        <section
+          className="c-chatbox"
+          id="assistant-panel"
+          role="dialog"
+          aria-label="Assistant"
+        >
           <header className="c-chatbox-head">
             <span className="flex min-w-0 items-center gap-2">
               <span className="c-agent-chip">
@@ -370,7 +380,7 @@ export function AssistantPanel() {
         ref={fabRef}
         type="button"
         className="c-fab"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={open ? 'Close the assistant' : 'Ask the assistant'}
         title={open ? 'Close the assistant' : 'Ask the assistant'}

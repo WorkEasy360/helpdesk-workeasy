@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, ExternalLink, LogOut, Menu, Settings, UserRound } from 'lucide-react';
+import { Bell, ExternalLink, HelpCircle, LifeBuoy, LogOut, Menu, UserRound } from 'lucide-react';
 import { PERMISSIONS } from '@digisoft/shared';
 import { authService } from '@/services/auth.service';
 import { notificationsService } from '@/services/notifications.service';
@@ -152,8 +152,18 @@ function NotificationsMenu() {
   );
 }
 
-/** "View help center" — the product action, per docs/DESIGN-SYSTEM.md. */
-function ViewHelpCenter() {
+/**
+ * The `?` in the approved mockups. Two different things live behind it, and the
+ * product note is emphatic that they must not be confused:
+ *
+ * - the organization's own help centre, which is what its customers see;
+ * - product help, which is the business asking WorkEasy360 about this software.
+ *
+ * The second needs a platform support address. None is invented here: the item only
+ * appears once `NEXT_PUBLIC_SUPPORT_URL` is configured, so the menu never offers a
+ * link that goes nowhere.
+ */
+function HelpMenu() {
   const can = useAuthStore((state) => state.can);
   const organization = useQuery({
     queryKey: ['organization', 'current'],
@@ -163,15 +173,43 @@ function ViewHelpCenter() {
   });
 
   const slug = organization.data?.slug;
-  if (!slug) return null;
+  const supportUrl = process.env.NEXT_PUBLIC_SUPPORT_URL;
+  if (!slug && !supportUrl) return null;
 
   return (
-    <Button asChild variant="outline" size="sm" className="hidden shell:inline-flex">
-      <a href={`/help/${slug}`} target="_blank" rel="noreferrer">
-        View help center
-        <ExternalLink className="h-4 w-4" aria-hidden />
-      </a>
-    </Button>
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button type="button" className="c-icon-round" aria-label="Help">
+          <HelpCircle className="h-4 w-4" aria-hidden />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end" sideOffset={6} className="c-menu z-50 min-w-60">
+          {slug ? (
+            <DropdownMenu.Item asChild className="c-menu-item">
+              <a href={`/help/${slug}`} target="_blank" rel="noreferrer">
+                <ExternalLink aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-foreground">View help center</span>
+                  <span className="block text-xs text-secondary">What your customers see</span>
+                </span>
+              </a>
+            </DropdownMenu.Item>
+          ) : null}
+          {supportUrl ? (
+            <DropdownMenu.Item asChild className="c-menu-item">
+              <a href={supportUrl} target="_blank" rel="noreferrer">
+                <LifeBuoy aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-foreground">Get product help</span>
+                  <span className="block text-xs text-secondary">Ask WorkEasy360 about Helpdesk</span>
+                </span>
+              </a>
+            </DropdownMenu.Item>
+          ) : null}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }
 
@@ -179,7 +217,6 @@ export function Topbar() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
-  const can = useAuthStore((state) => state.can);
   const clear = useAuthStore((state) => state.clear);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const sidebarOpen = useUiStore((state) => state.sidebarOpen);
@@ -207,23 +244,16 @@ export function Topbar() {
         <Menu className="h-4 w-4" aria-hidden />
       </Button>
 
-      {/* Left: the workspace switcher and search. */}
+      {/* Left: the organization this workspace belongs to. */}
       <WorkspaceSwitcher />
-      <div className="min-w-0 flex-1">
-        <CommandSearch />
-      </div>
+      <div className="min-w-0 flex-1" />
 
-      {/* Right: product actions, notifications, settings, theme and the account menu. */}
+      {/* Right: search, alerts, help, theme, account. The assistant opens from its
+          floating launcher rather than from here. */}
       <div className="flex shrink-0 items-center gap-1">
-        <ViewHelpCenter />
+        <CommandSearch />
         <NotificationsMenu />
-        {can(PERMISSIONS.ORGANIZATION_READ) ? (
-          <Button asChild variant="ghost" size="icon" className="hidden shell:inline-flex">
-            <Link href="/settings/organization" aria-label="Settings">
-              <Settings className="h-4 w-4" aria-hidden />
-            </Link>
-          </Button>
-        ) : null}
+        <HelpMenu />
         <ThemeToggle />
 
         {user ? (
