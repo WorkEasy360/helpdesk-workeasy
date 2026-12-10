@@ -4,7 +4,17 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, X } from 'lucide-react';
+import {
+  BarChart3,
+  CheckCircle2,
+  FolderOpen,
+  Inbox,
+  Plus,
+  Search,
+  UserCheck,
+  UserRoundX,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   BULK_TICKET_LIMIT,
@@ -20,6 +30,7 @@ import { usersService } from '@/services/settings.service';
 import { useAuthStore } from '@/stores/auth.store';
 import { formatDateTime } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/page-header';
+import { StatCard, StatGrid } from '@/components/ui/page';
 import { NewTicketDialog } from '@/components/tickets/new-ticket-dialog';
 import { PriorityBadge, SlaBadge, StatusBadge, TagChip } from '@/components/tickets/ticket-badges';
 import { Button } from '@/components/ui/button';
@@ -310,14 +321,74 @@ function TicketsView() {
         title="Tickets"
         description="Every request your team is working on."
         actions={
-          can(PERMISSIONS.TICKET_CREATE) ? (
-            <Button onClick={() => setDialogOpen(true)}>
-              <Plus className="h-4 w-4" aria-hidden />
-              New ticket
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline">
+              <Link href="/dashboard">
+                <BarChart3 className="h-4 w-4" aria-hidden />
+                Full overview
+              </Link>
             </Button>
-          ) : null
+            {can(PERMISSIONS.TICKET_CREATE) ? (
+              <Button onClick={() => setDialogOpen(true)}>
+                <Plus className="h-4 w-4" aria-hidden />
+                New ticket
+              </Button>
+            ) : null}
+          </div>
         }
       />
+
+      {/*
+        "Tickets opens first and displays compact work summaries" — the counts the
+        queue already fetches, shown as the mockups' tiled cards, each one a link into
+        the view it counts. The charted overview stays a click away under Full
+        overview rather than being rebuilt here.
+
+        Every number is a real field of /tickets/summary. The mockups also show
+        "In Progress", "Pending" and "Overdue"; this API returns no such counts, and
+        a tile is not worth inventing one for.
+      */}
+      <StatGrid>
+        <StatCard
+          label="Total tickets"
+          value={summary.data?.total ?? 0}
+          loading={summary.isPending}
+          icon={Inbox}
+          tile="green"
+          href="/tickets"
+        />
+        <StatCard
+          label="Open"
+          value={summary.data?.open ?? 0}
+          loading={summary.isPending}
+          icon={FolderOpen}
+          tile="blue"
+          href="/tickets?view=open"
+        />
+        <StatCard
+          label="Unassigned"
+          value={summary.data?.unassigned ?? 0}
+          loading={summary.isPending}
+          icon={UserRoundX}
+          tile="amber"
+          href="/tickets?view=unassigned"
+        />
+        <StatCard
+          label="Assigned to me"
+          value={summary.data?.assignedToMe ?? 0}
+          loading={summary.isPending}
+          icon={UserCheck}
+          tile="purple"
+          href="/tickets?view=mine"
+        />
+        <StatCard
+          label="Resolved"
+          value={summary.data?.resolved ?? 0}
+          loading={summary.isPending}
+          icon={CheckCircle2}
+          tile="emerald"
+        />
+      </StatGrid>
 
       <nav aria-label="Saved views" className="c-segmented">
         {VIEWS.map((item) => (

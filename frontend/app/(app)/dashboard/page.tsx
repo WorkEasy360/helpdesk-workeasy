@@ -151,7 +151,7 @@ export default function DashboardPage() {
             label="Agents"
             value={users.data?.meta.total ?? 0}
             loading={users.isPending}
-            href="/settings/users"
+            href="/team/agents"
           />
         ) : null}
         {can(PERMISSIONS.DEPARTMENT_READ) ? (
@@ -159,7 +159,7 @@ export default function DashboardPage() {
             label="Departments"
             value={departments.data?.length ?? 0}
             loading={departments.isPending}
-            href="/settings/departments"
+            href="/team/departments"
           />
         ) : null}
       </StatGrid>

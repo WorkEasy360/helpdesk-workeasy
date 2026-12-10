@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/button';
 export function RouteError({
   error,
   reset,
-  homeHref = '/dashboard',
-  homeLabel = 'Go to dashboard',
+  homeHref = '/tickets',
+  homeLabel = 'Go to tickets',
   fullScreen = false,
 }: {
   error: Error & { digest?: string };

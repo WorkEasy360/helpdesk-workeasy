@@ -25,6 +25,7 @@ Production no longer uses it.
 | `.github/workflows/deploy.yml` | Runs after a green CI on a push to `main` (or manually from `main`): builds and pushes the three images (`api`, `worker`, `web`) by digest, deploys through SSM, smoke-tests the public URL |
 | `aws/trust-ci-push.json`, `aws/trust-deploy.json` | Trust policies of the two roles, accepting GitHub's immutable OIDC subject next to the classic one |
 | `host/ssm-run.sh` | Runs a local script on the host through SSM and prints its output |
+| `host/route-apply.sh`, `host/route-undo.sh` | Added (and can remove) the `/socket.io/*` → `api:4000` route in the helpdesk manifest on the host, reloading only helpdesk's gateway route. Applied on 8 December 2026; a second run is refused by its checksum guard |
 
 ## Releasing
 

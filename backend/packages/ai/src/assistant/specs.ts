@@ -134,7 +134,7 @@ export const ASSISTANT_PAGES: AssistantPageSpec[] = [
   { key: 'automation', label: 'Automation', path: '/automation/rules', permission: [PERMISSIONS.OPERATIONS_READ] },
   { key: 'sla_policies', label: 'SLA policies', path: '/automation/sla', permission: [PERMISSIONS.OPERATIONS_READ] },
   { key: 'reports', label: 'Reports', path: '/reports', permission: [PERMISSIONS.REPORT_READ] },
-  { key: 'settings_agents', label: 'Agents', path: '/settings/users', permission: [PERMISSIONS.USER_READ] },
+  { key: 'settings_agents', label: 'Agents', path: '/team/agents', permission: [PERMISSIONS.USER_READ] },
   { key: 'settings_channels', label: 'Channels', path: '/settings/channels', permission: [PERMISSIONS.CHANNEL_READ] },
 ];
 

@@ -27,6 +27,7 @@ const buttonVariants = cva('', {
     size: {
       default: '',
       sm: 'c-btn-sm',
+      lg: 'c-btn-lg',
       icon: 'c-btn-icon',
       'icon-sm': 'c-btn-icon c-btn-sm',
     },

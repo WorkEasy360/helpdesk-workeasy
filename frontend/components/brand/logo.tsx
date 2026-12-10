@@ -1,3 +1,5 @@
+import { Headphones } from 'lucide-react';
+
 /**
  * The product's name and mark. These two constants are the only place the visible
  * product name is written — the sidebar, the sign-in screen, the page titles and the
@@ -7,10 +9,18 @@
  * package, the `digisoft-theme` storage key, the npm package name and every API route
  * stay as they are, so nothing that already exists breaks.
  */
-export const BRAND_NAME = 'Workeasy';
+export const BRAND_NAME = 'WorkEasy360';
 export const PRODUCT_NAME = 'Helpdesk';
 
-/** "Workeasy Helpdesk" — for page titles, metadata and plain-text contexts. */
+/**
+ * The wordmark is set in two tones — "WorkEasy" in the surface's own text colour and
+ * "360" in the brand green — so these are split rather than sliced at render time.
+ * Keep `BRAND_NAME_HEAD + BRAND_NAME_TAIL === BRAND_NAME`.
+ */
+export const BRAND_NAME_HEAD = 'WorkEasy';
+export const BRAND_NAME_TAIL = '360';
+
+/** "WorkEasy360 Helpdesk" — for page titles, metadata and plain-text contexts. */
 export const FULL_PRODUCT_NAME = `${BRAND_NAME} ${PRODUCT_NAME}`;
 
 /**
@@ -40,30 +50,67 @@ export function BrandMark({ className, title }: { className?: string; title?: st
  * The full lockup: the mark, then the brand name with the product name beneath it.
  * `tone="light"` is for navy surfaces — the sidebar and the mobile drawer.
  */
-export function BrandLockup({
+export function BrandWordmark({
   tone = 'dark',
   className,
 }: {
   tone?: 'dark' | 'light';
   className?: string;
 }) {
-  const light = tone === 'light';
   return (
-    <span className={`flex items-center gap-2 ${className ?? ''}`}>
-      {/* 28px rather than the 18px icon size: this mark carries real detail. */}
-      <BrandMark className="h-7 w-7 shrink-0" />
-      <span className="leading-tight">
-        <span
-          className={`block text-base font-semibold tracking-tight ${
-            light ? 'text-primary-foreground' : 'text-foreground'
-          }`}
-        >
-          {BRAND_NAME}
-        </span>
-        <span className={`block text-xs ${light ? 'text-primary-nav-muted' : 'text-secondary'}`}>
-          {PRODUCT_NAME}
-        </span>
+    <span
+      className={`font-bold tracking-tight ${
+        tone === 'light' ? 'text-primary-foreground' : 'text-foreground'
+      } ${className ?? ''}`}
+    >
+      {BRAND_NAME_HEAD}
+      <span className="text-brand-green">{BRAND_NAME_TAIL}</span>
+    </span>
+  );
+}
+
+/**
+ * The green `Helpdesk` badge that sits under the wordmark in the approved mockups.
+ *
+ * Its label is white, which the badge green carries at 5.7:1. The active sidebar row
+ * uses a brighter green and therefore a dark label — see `.c-nav-item` in
+ * `app/components.css` for why those two differ.
+ */
+export function BrandPill({ size = 'md', className }: { size?: 'sm' | 'md'; className?: string }) {
+  return (
+    <span className={`c-brand-pill ${className ?? ''}`} data-size={size}>
+      <Headphones aria-hidden />
+      {PRODUCT_NAME}
+    </span>
+  );
+}
+
+/**
+ * The full lockup: the mark beside the wordmark, with the product badge beneath.
+ * `tone` picks the text colour for a light or a dark surface; the mark and the badge
+ * are the same on both.
+ */
+export function BrandLockup({
+  tone = 'dark',
+  align = 'start',
+  className,
+}: {
+  tone?: 'dark' | 'light';
+  align?: 'start' | 'center';
+  className?: string;
+}) {
+  return (
+    <span
+      className={`flex flex-col gap-2 ${
+        align === 'center' ? 'items-center' : 'items-start'
+      } ${className ?? ''}`}
+    >
+      <span className="flex items-center gap-2">
+        {/* 28px rather than the 18px icon size: this mark carries real detail. */}
+        <BrandMark className="h-7 w-7 shrink-0" />
+        <BrandWordmark tone={tone} className="text-xl" />
       </span>
+      <BrandPill size="sm" />
     </span>
   );
 }
